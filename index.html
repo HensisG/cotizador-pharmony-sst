@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matriz de Costos y Presupuestos - Pharmony</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #1a365d;
+            border-bottom: 3px solid #2b6cb0;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        h2 {
+            color: #2b6cb0;
+            margin-top: 30px;
+            font-size: 1.4em;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .card {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 6px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #4a5568;
+        }
+        select, input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .checkbox-group input {
+            width: 18px;
+            height: 18px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+        th, td {
+            border: 1px solid #cbd5e0;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #2b6cb0;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f7fafc;
+        }
+        .total-box {
+            background-color: #ebf8ff;
+            border-left: 5px solid #3182ce;
+            padding: 15px;
+            margin-top: 25px;
+            font-size: 1.1em;
+        }
+        .highlight {
+            font-weight: bold;
+            color: #2b6cb0;
+        }
+        .btn-calc {
+            background-color: #3182ce;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .btn-calc:hover {
+            background-color: #2b6cb0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Simulador de Presupuestos Comercial — Pharmony</h1>
+    <p>Utiliza esta interfaz para proyectar los costos bajo el régimen MYPE y evaluar la rentabilidad frente a las exigencias de días de pago del cliente.</p>
+
+    <div class="grid">
+        <!-- Parámetros del Cliente -->
+        <div class="card">
+            <h2>1. Parámetros del Contrato</h2>
+            <div class="form-group">
+                <label for="credito">Plazo de Pago (Días de Crédito)</label>
+                <select id="credito" onchange="calcularPresupuesto()">
+                    <option value="1.000">30 días (Línea Base Regular)[cite: 1]</option>
+                    <option value="1.0075">45 días (+0.75% recargo financiero)</option>
+                    <option value="1.015">60 días (+1.50% recargo financiero)</option>
+                    <option value="1.030">90 días (+3.00% recargo financiero)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="margen">Margen Comercial Deseado (%)</label>
+                <input type="number" id="margen" value="25" min="15" max="50" onchange="calcularPresupuesto()">
+            </div>
+        </div>
+
+        <!-- Parámetros Operativos del Puesto -->
+        <div class="card">
+            <h2>2. Configuración del Profesional</h2>
+            <div class="form-group">
+                <label for="perfil">Perfil Profesional</label>
+                <select id="perfil" onchange="actualizarSueldoSugerido()">
+                    <option value="4200">Médico Ocupacional (Diplomado) — Ref: S/. 4,200</option>
+                    <option value="2700">Enfermero(a) (Diplomado) — Ref: S/. 2,700</option>
+                    <option value="2200">Enfermero(a) (Sin Especialidad) — Ref: S/. 2,200</option>
+                    <option value="2800">Psicólogo / Analista SOMA — Ref: S/. 2,800</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="sueldo">Sueldo Base Mensual Ofrecido (S/.)</label>
+                <input type="number" id="sueldo" value="4200" onchange="calcularPresupuesto()">
+            </div>
+            <div class="form-group">
+                <label for="modalidad">Modalidad de Servicio</label>
+                <select id="modalidad" onchange="calcularPresupuesto()">
+                    <option value="Presencial">Presencial</option>
+                    <option value="Remoto">100% Remoto</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Parámetros del Tópico -->
+        <div class="card">
+            <h2>3. Componentes de Tópico In Situ</h2>
+            <div class="checkbox-group">
+                <input type="checkbox" id="incluyeTopico" checked onchange="calcularPresupuesto()">
+                <label for="incluyeTopico">Incluye Mantenimiento de Tópico (Base S/. 200)[cite: 1]</label>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="residuos" checked onchange="calcularPresupuesto()">
+                <label for="residuos">Pharmony gestiona Residuos Biocontaminados (+S/. 200)</label>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn-calc" onclick="calcularPresupuesto()">Recalcular Matriz de Costos</button>
+
+    <h2>Desglose Analítico de Costos y Precios (Estructura de Fórmulas)</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Concepto de Gasto / Estructura Financiera</th>
+                <th>Cálculo Mensualizado (S/.)</th>
+                <th>Base Legal / Sustento Comercial</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Sueldo Líquido del Profesional</td>
+                <td id="outSueldo">S/. 0.00</td>
+                <td>Pacto directo por horas contratadas.</td>
+            </tr>
+            <tr>
+                <td>Carga Laboral MYPE (21.5%)</td>
+                <td id="outMype">S/. 0.00</td>
+                <td>Incluye EsSalud (9%) y prorrata de CTS, Grati y Vacaciones al 50%.</td>
+            </tr>
+            <tr>
+                <td>Fondo de Retén / Contingencia (4%)</td>
+                <td id="outReten">S/. 0.00</td>
+                <td>Colchón de caja para suplir reemplazos por descansos médicos.</td>
+            </tr>
+            <tr>
+                <td>Seguro SCTR (Salud + Pensión)</td>
+                <td id="outSctr">S/. 0.00</td>
+                <td>Prorrateo de póliza colectiva (S/. 56 por persona). Aplica presencial.</td>
+            </tr>
+            <tr>
+                <td>Examen Médico Ocupacional (EMO)</td>
+                <td id="outEmo">S/. 10.83</td>
+                <td>S/. 130 costo anualizado / 12 meses. Garantiza aptitud.</td>
+            </tr>
+            <tr>
+                <td>EPP + Uniformes (2 Scrubs Especializados)</td>
+                <td id="outEpp">S/. 20.83</td>
+                <td>S/. 100 de EPP + S/. 150 de ambos médicos anualizados / 12 meses.</td>
+            </tr>
+            <tr>
+                <td>Mantenimiento de Tópico + TI + Residuos</td>
+                <td id="outTopico">S/. 0.00</td>
+                <td>Sujeto a switches de activación (Insumos, conectividad y EPS-RS).</td>
+            </tr>
+            <tr style="background-color: #edf2f7; font-weight: bold;">
+                <td>COSTO TOTAL OPERATIVO (Pharmony)</td>
+                <td id="outCostoTotal" class="highlight">S/. 0.00</td>
+                <td>Suma de todos los egresos directos e indirectos mensuales.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="total-box">
+        <strong>RESULTADOS COMERCIALES FINALES:</strong><br><br>
+        • Precio Base Sugerido (Con margen seleccionado, antes de financiamiento): <span id="outPrecioBase" class="highlight">S/. 0.00</span> sin IGV.<br>
+        • <strong>PRECIO FINAL PROPUESTA AL CLIENTE (Ajustado por días de crédito): <span id="outPrecioFinal" style="color: #2f855a; font-size: 1.2em;">S/. 0.00</span> sin IGV.</strong><br><br>
+        <small><em>* Nota: Si el cliente exige plazos de 60 o 90 días, el precio final compensa automáticamente el costo de capital de trabajo, resguardando tu split de comisiones 50/50.</em></small>
+    </div>
+</div>
+
+<script>
+    function actualizarSueldoSugerido() {
+        const perfilSelect = document.getElementById('perfil');
+        document.getElementById('sueldo').value = perfilSelect.value;
+        calcularPresupuesto();
+    }
+
+    function calcularPresupuesto() {
+        // Inputs
+        const sueldoBase = parseFloat(document.getElementById('sueldo').value) || 0;
+        const factorCredito = parseFloat(document.getElementById('credito').value);
+        const margenPorcentaje = parseFloat(document.getElementById('margen').value) / 100;
+        const modalidad = document.getElementById('modalidad').value;
+        const incluyeTopico = document.getElementById('incluyeTopico').checked;
+        const gestionaResiduos = document.getElementById('residuos').checked;
+
+        // Lógica de Costos Laborales
+        const cargaMype = sueldoBase * 0.215;
+        const fondoReten = sueldoBase * 0.04;
+        
+        // Costos Variables por Modalidad
+        const sctr = (modalidad === 'Presencial') ? 56.00 : 0;
+        const emo = 10.83; // Fijo anualizado
+        const eppUniformes = (modalidad === 'Presencial') ? 20.83 : 0;
+
+        // Lógica de Tópico
+        let costoTopicoTotal = 0;
+        if (incluyeTopico) {
+            costoTopicoTotal += 150 + 43.33; // Insumos base + telefonía/correo
+            if (gestionaResiduos) {
+                costoTopicoTotal += 200;
+            }
+        }
+
+        // Consolidación de Costo Operativo Total
+        const costoTotalOperativo = sueldoBase + cargaMype + fondoReten + sctr + emo + eppUniformes + costoTopicoTotal;
+
+        // Pricing (Asegurando Margen sobre el Precio de Venta)
+        const precioBaseComercial = costoTotalOperativo / (1 - margenPorcentaje);
+        const precioFinalCliente = precioBaseComercial * factorCredito;
+
+        // Renderizado en Pantalla
+        document.getElementById('outSueldo').innerText = 'S/. ' + sueldoBase.toFixed(2);
+        document.getElementById('outMype').innerText = 'S/. ' + cargaMype.toFixed(2);
+        document.getElementById('outReten').innerText = 'S/. ' + fondoReten.toFixed(2);
+        document.getElementById('outSctr').innerText = 'S/. ' + sctr.toFixed(2);
+        document.getElementById('outEmo').innerText = 'S/. ' + emo.toFixed(2);
+        document.getElementById('outEpp').innerText = 'S/. ' + eppUniformes.toFixed(2);
+        document.getElementById('outTopico').innerText = 'S/. ' + costoTopicoTotal.toFixed(2);
+        document.getElementById('outCostoTotal').innerText = 'S/. ' + costoTotalOperativo.toFixed(2);
+        
+        document.getElementById('outPrecioBase').innerText = 'S/. ' + precioBaseComercial.toFixed(2);
+        document.getElementById('outPrecioFinal').innerText = 'S/. ' + precioFinalCliente.toFixed(2);
+    }
+
+    // Inicializar al cargar la página
+    window.onload = function() {
+        calcularPresupuesto();
+    };
+</script>
+
+</body>
+</html>
